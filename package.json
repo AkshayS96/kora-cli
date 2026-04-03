@@ -1,12 +1,11 @@
 {
-  "name": "kora",
+  "name": "kora-dev",
   "version": "1.0.0",
   "description": "Git-native task management for humans and AI agents — Kora",
   "main": "dist/cli/index.js",
   "type": "module",
   "bin": {
-    "kora": "./dist/cli/index.js",
-    "task": "./dist/cli/index.js"
+    "kora": "dist/cli/index.js"
   },
   "scripts": {
     "build": "tsc",
@@ -19,10 +18,18 @@
   },
   "keywords": [
     "agent",
+    "ai",
     "cli",
     "tasks",
     "kanban",
-    "git"
+    "tui",
+    "git",
+    "project-management",
+    "task-management",
+    "ai-agent",
+    "cursor",
+    "claude",
+    "copilot"
   ],
   "author": "",
   "license": "ISC",
