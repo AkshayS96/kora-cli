@@ -1,14 +1,14 @@
 ---
 id: TASK-0031
 title: 'CLI: task complete command'
-status: todo
+status: in-progress
 priority: high
 labels:
   - cli
   - complete
 estimate: 1h
 created_at: '2026-04-03T14:00:00.000Z'
-updated_at: '2026-04-03T22:15:18.250Z'
+updated_at: '2026-04-03T23:53:07.649Z'
 created_by:
   type: human
   id: legacy

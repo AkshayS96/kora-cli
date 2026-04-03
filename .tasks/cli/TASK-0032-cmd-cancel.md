@@ -1,16 +1,32 @@
 ---
 id: TASK-0032
-title: "CLI: task cancel command"
-status: todo
+title: 'CLI: task cancel command'
+status: in-progress
 priority: low
-labels: [cli, cancel]
-epic: EPIC-003
-depends_on: [TASK-0012, TASK-0013]
-assigned_to: unassigned
-estimate: "45m"
-created_at: 2026-04-03T14:00:00Z
+labels:
+  - cli
+  - cancel
+estimate: 45m
+created_at: '2026-04-03T14:00:00.000Z'
+updated_at: '2026-04-03T23:53:09.216Z'
+created_by:
+  type: human
+  id: legacy
+assigned_to:
+  type: unassigned
+  id: ''
+depends_on:
+  - TASK-0012
+  - TASK-0013
+time_tracking:
+  started_at: null
+  paused_at: null
+  completed_at: null
+  sessions: []
+  total_seconds: 0
+comments: []
+metadata: {}
 ---
-
 ## Description
 
 Cancel a task with a required reason. Sets status to `cancelled`, appends

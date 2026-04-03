@@ -1,16 +1,31 @@
 ---
 id: TASK-0035
-title: "CLI: task export command"
-status: todo
+title: 'CLI: task export command'
+status: in-progress
 priority: low
-labels: [cli, export]
-epic: EPIC-003
-depends_on: [TASK-0012]
-assigned_to: unassigned
-estimate: "1.5h"
-created_at: 2026-04-03T14:00:00Z
+labels:
+  - cli
+  - export
+estimate: 1.5h
+created_at: '2026-04-03T14:00:00.000Z'
+updated_at: '2026-04-03T23:53:41.518Z'
+created_by:
+  type: human
+  id: legacy
+assigned_to:
+  type: unassigned
+  id: ''
+depends_on:
+  - TASK-0012
+time_tracking:
+  started_at: null
+  paused_at: null
+  completed_at: null
+  sessions: []
+  total_seconds: 0
+comments: []
+metadata: {}
 ---
-
 ## Description
 
 Export the full task board to a portable format: CSV, JSON array, or Markdown

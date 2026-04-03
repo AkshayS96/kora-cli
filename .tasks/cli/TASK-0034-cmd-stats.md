@@ -1,16 +1,33 @@
 ---
 id: TASK-0034
-title: "CLI: task stats command"
-status: todo
+title: 'CLI: task stats command'
+status: in-progress
 priority: low
-labels: [cli, stats, analytics]
-epic: EPIC-003
-depends_on: [TASK-0012, TASK-0015]
-assigned_to: unassigned
-estimate: "2h"
-created_at: 2026-04-03T14:00:00Z
+labels:
+  - cli
+  - stats
+  - analytics
+estimate: 2h
+created_at: '2026-04-03T14:00:00.000Z'
+updated_at: '2026-04-03T23:53:39.953Z'
+created_by:
+  type: human
+  id: legacy
+assigned_to:
+  type: unassigned
+  id: ''
+depends_on:
+  - TASK-0012
+  - TASK-0015
+time_tracking:
+  started_at: null
+  paused_at: null
+  completed_at: null
+  sessions: []
+  total_seconds: 0
+comments: []
+metadata: {}
 ---
-
 ## Description
 
 Print board statistics: tasks by status, by assignee, total time tracked,
