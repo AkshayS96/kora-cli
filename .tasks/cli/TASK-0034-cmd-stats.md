@@ -1,0 +1,42 @@
+---
+id: TASK-0034
+title: "CLI: task stats command"
+status: todo
+priority: low
+labels: [cli, stats, analytics]
+epic: EPIC-003
+depends_on: [TASK-0012, TASK-0015]
+assigned_to: unassigned
+estimate: "2h"
+created_at: 2026-04-03T14:00:00Z
+---
+
+## Description
+
+Print board statistics: tasks by status, by assignee, total time tracked,
+velocity (tasks completed per day/week), blocked count, and WIP metrics.
+
+## Usage
+
+```
+task stats
+  --format    table | json (default: table)
+  --period    7d | 30d | all (default: 7d for velocity)
+  --assignee  Scope to specific assignee
+```
+
+## Output Sections
+
+1. **Task Counts by Status** — table: status → count
+2. **By Assignee** — table: assignee → open/done/blocked counts
+3. **Time Totals** — total `total_seconds` across all done tasks
+4. **Velocity** — tasks completed per day (rolling average over `--period`)
+5. **Blocked** — count + list of blocked task IDs
+6. **WIP** — current in-progress count vs. WIP limit from config
+
+## Acceptance Criteria
+
+- [ ] Velocity computed as `done tasks in period / days in period`
+- [ ] `--format json` outputs a clean stats object
+- [ ] WIP limit warning if `in-progress > wip_limits.in-progress` from config
+- [ ] All durations formatted as "2h 15m" not seconds

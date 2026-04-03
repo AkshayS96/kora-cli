@@ -1,0 +1,6 @@
+# Agent Tasks Local
+.tasks/local/
+
+
+node_modules/
+dist/

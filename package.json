@@ -1,0 +1,63 @@
+{
+  "name": "kora",
+  "version": "1.0.0",
+  "description": "Git-native task management for humans and AI agents — Kora",
+  "main": "dist/cli/index.js",
+  "type": "module",
+  "bin": {
+    "kora": "./dist/cli/index.js",
+    "task": "./dist/cli/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/cli/index.ts",
+    "start": "node dist/cli/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "agent",
+    "cli",
+    "tasks",
+    "kanban",
+    "git"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@inquirer/prompts": "^7.3.1",
+    "chalk": "^5.4.1",
+    "chokidar": "^3.6.0",
+    "commander": "^13.1.0",
+    "date-fns": "^3.6.0",
+    "gradient-string": "^2.0.2",
+    "gray-matter": "^4.0.3",
+    "ink": "^6.8.0",
+    "ink-text-input": "^6.0.0",
+    "js-yaml": "^4.1.0",
+    "lucide-react": "^0.344.0",
+    "nanoid": "^5.1.5",
+    "react": "^19.2.4",
+    "simple-git": "^3.27.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.13.5",
+    "@types/react": "^19.2.14",
+    "@vitest/coverage-v8": "^2.1.8",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.8"
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "SPEC.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}
