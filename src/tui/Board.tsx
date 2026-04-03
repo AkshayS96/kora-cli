@@ -59,57 +59,43 @@ export const Board = React.memo(({
         const isDoneCol = col === 'done';
 
         const headerColor = theme.statusColor(col) as string;
-        const borderColor = isActiveCol ? theme.colors.borderActive : theme.colors.border;
+        const borderColor = isActiveCol ? theme.colors.borderActive : headerColor;
         const headerLabel = (theme.statusLabels[col] ?? col.toUpperCase()).slice(0, colWidth - 6);
 
-        // Done column shows "Xd7" (tasks done this week) instead of total (which is 0 after archival)
-        const countDisplay = isDoneCol && wip === 0
-          ? `${doneRecentCount}w`
-          : wip > 0
+        // Consistent count display for all columns
+        const countDisplay = wip > 0
           ? `${cards.length}/${wip}`
           : String(cards.length);
 
         const countColor = wipExceeded ? theme.colors.blocked : wipAtLimit ? theme.colors.warning : theme.colors.textDim;
+
+        const wipIndicator = wipExceeded ? ' ⚠' : wipAtLimit ? ' !' : '';
+        const titleText = ` ${headerLabel} [${countDisplay}]${wipIndicator} `;
 
         return (
           <Box
             key={col}
             flexDirection="column"
             width={colWidth}
-            borderStyle={isActiveCol ? 'bold' : 'single'}
+            borderStyle={isActiveCol ? 'bold' : 'round'}
             borderColor={borderColor}
           >
-            {/* Column header */}
-            <Box
-               paddingX={1}
-               justifyContent="space-between"
-               borderBottom={true}
-               borderStyle="single"
-               borderColor={borderColor}
-            >
-              <Text color={headerColor} bold>{headerLabel}</Text>
-              <Box gap={1}>
-                {wipAtLimit && !wipExceeded && (
-                  <Text color={theme.colors.warning} dimColor={theme.isDim}>!</Text>
-                )}
-                {wipExceeded && (
-                  <Text color={theme.colors.blocked}>⚠</Text>
-                )}
-                <Text color={countColor} dimColor={(!wipAtLimit && !wipExceeded) && theme.isDim}>
-                  {countDisplay}
-                </Text>
-              </Box>
+            {/* Embedded Title Simulation */}
+            <Box position="absolute" marginTop={-1} paddingX={1} marginLeft={1}>
+               <Text color={isActiveCol ? theme.colors.borderActive : headerColor} bold>
+                 {titleText}
+               </Text>
             </Box>
 
             {/* Cards */}
-            <Box flexDirection="column" flexGrow={1} overflowY="hidden">
+            <Box flexDirection="column" flexGrow={1} overflowY="hidden" marginTop={0}>
               {cards.length === 0 ? (
                 <Box paddingX={1} paddingY={1} justifyContent="center">
                   <Text color={theme.colors.textDim} dimColor={theme.isDim} italic>empty</Text>
                 </Box>
               ) : (() => {
-                const avgCardHeight = compact ? 1 : 6;
-                const visibleMax = Math.max(1, Math.floor((height - 3) / avgCardHeight));
+                const avgCardHeight = compact ? 1 : 5;
+                const visibleMax = Math.max(1, Math.floor((height - 1) / avgCardHeight));
                 let startIdx = 0;
 
                 if (isActiveCol && selectedRow >= visibleMax) {

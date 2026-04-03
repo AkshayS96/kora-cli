@@ -113,6 +113,7 @@ export type ContextHandoff = z.infer<typeof ContextHandoffSchema>;
 export type Task = z.infer<typeof TaskSchema> & {
   _project?: string;
   _filePath?: string; // Absolute path to the file on disk
+  _mtime?: string;    // ISO string of file system mtime
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

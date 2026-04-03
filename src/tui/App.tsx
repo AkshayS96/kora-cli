@@ -26,8 +26,8 @@ import { getConfig } from '../config/load.js';
 import { getUserConfig } from '../config/user.js';
 import Board from './Board.js';
 import Detail from './Detail.js';
-import Activity from './Activity.js';
 import Timeline from './Timeline.js';
+import Mascot from './Mascot.js';
 import Sidebar from './Sidebar.js';
 import Search, { applySearchFilter } from './Search.js';
 import EditOverlay from './EditOverlay.js';
@@ -70,7 +70,6 @@ function AppInner({ targetDirectory }: { targetDirectory?: string }) {
   const [selectedCol, setSelectedCol] = useState(0);
   const [selectedRow, setSelectedRow] = useState(0);
   const [selectedTimelineRow, setSelectedTimelineRow] = useState(0);
-  const [showActivity, setShowActivity] = useState(true);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [newTaskTitle, setNewTaskTitle] = useState('');
@@ -130,14 +129,9 @@ function AppInner({ targetDirectory }: { targetDirectory?: string }) {
   }, [activeWorkspacePath, workspaces]);
 
   useEffect(() => {
-    process.stdout.write('\x1b[?1049h'); // enter alt buffer
     refresh();
     getRepoName().then(setRepoName).catch(() => { });
     getCurrentBranch().then(setBranch).catch(() => { });
-
-    return () => {
-      process.stdout.write('\x1b[?1049l'); // exit alt buffer
-    };
   }, [refresh]);
 
   // ─── File Watcher ──────────────────────────────────────────────────────────
@@ -246,7 +240,6 @@ function AppInner({ targetDirectory }: { targetDirectory?: string }) {
       setActivePane('board');
       return;
     }
-    if (input === 'a' && key.ctrl) { setShowActivity(v => !v); return; } // Ctrl+a to toggle activity instead of plain 'a'
     if (input === 'p') { setShowProjects(v => !v); return; }
 
     // Detail pane
@@ -340,16 +333,7 @@ function AppInner({ targetDirectory }: { targetDirectory?: string }) {
       }
 
       // ─── Quick Actions ────────────────────────────────────────────────────
-      if (input === 'a') { // Quick Assign
-        if (currentTask) {
-          const me = process.env['USER'] || 'user';
-          const newAssignee = currentTask.assigned_to.id === me 
-            ? { type: 'unassigned', id: '' } 
-            : { type: 'human' as const, id: me };
-          updateTask(currentTask.id, { assigned_to: newAssignee, _filePath: currentTask._filePath } as any).then(() => refresh(true));
-        }
-        return;
-      }
+
       if (input === 'c') { // Quick Comment
         if (currentTask) setIsQuickCommenting(true);
         return;
@@ -431,9 +415,11 @@ function AppInner({ targetDirectory }: { targetDirectory?: string }) {
 
   const detailWidth = 44;
   const sidebarWidth = activePane === 'sidebar' ? 24 : 0;
-  const activityWidth = showActivity ? 28 : 0;
-  const boardWidth = cols - (activePane === 'detail' ? detailWidth : 0) - activityWidth - sidebarWidth;
-  const contentHeight = rows - 3; // header + statusbar + search
+  const boardWidth = cols - (activePane === 'detail' ? detailWidth : 0) - sidebarWidth;
+  const headerHeight = 3;
+  const footerHeight = 1;
+  const searchHeight = activePane === 'search' ? 3 : 0;
+  const contentHeight = rows - headerHeight - footerHeight - searchHeight;
 
   // ─── Render ────────────────────────────────────────────────────────────────
 
@@ -441,7 +427,10 @@ function AppInner({ targetDirectory }: { targetDirectory?: string }) {
     <Box flexDirection="column" height={rows} width={cols}>
       {/* HEADER */}
       <Box height={3} borderBottom borderStyle="single" borderColor={theme.colors.borderActive} paddingX={2} justifyContent="space-between">
-        <Text bold color={theme.colors.accent}>⬡ KORA </Text>
+        <Box gap={1} alignItems="center">
+          <Mascot />
+          <Text bold color={theme.colors.accent}>KORA </Text>
+        </Box>
         <Box gap={2}>
           <Text color={theme.colors.textDim} dimColor={theme.isDim}>{repoName} {branch}</Text>
           {blockedCount > 0 && <Text color={theme.colors.blocked}>⛔ {blockedCount} blocked</Text>}
@@ -527,21 +516,13 @@ function AppInner({ targetDirectory }: { targetDirectory?: string }) {
             height={contentHeight}
           />
         )}
-
-        {/* ACTIVITY STREAM */}
-        {showActivity && (
-          <Activity
-            width={activityWidth}
-            height={contentHeight}
-          />
-        )}
       </Box>
 
       {/* STATUS BAR */}
       <Box height={3} borderTop borderStyle="single" borderColor={theme.colors.border} paddingX={2} justifyContent="space-between" alignItems="center">
         <Text color={theme.colors.textDim} dimColor={theme.isDim}>
           {activePane === 'board'
-            ? '[j/k/h/l] move  [:] palette  [i] rename  [a] assign  [c] comment  [z] compact  [n] new  [q] quit'
+            ? '[j/k/h/l] move  [:] palette  [i] rename  [c] comment  [z] compact  [n] new  [q] quit'
             : activePane === 'sidebar'
             ? '[j/k] select  [Enter] confirm  [Esc] close'
             : activePane === 'detail'
@@ -582,7 +563,7 @@ function AppInner({ targetDirectory }: { targetDirectory?: string }) {
             <HelpRow keys="Enter" desc="Open task detail" />
             <HelpRow keys="i" desc="Inline rename" />
             <HelpRow keys=":" desc="Command Palette" />
-            <HelpRow keys="a" desc="Quick Assign Me" />
+
             <HelpRow keys="c" desc="Quick Comment" />
             <HelpRow keys="1-6" desc="Move to Status" />
             <HelpRow keys="Esc" desc="Close pane / cancel" />
@@ -591,7 +572,6 @@ function AppInner({ targetDirectory }: { targetDirectory?: string }) {
             <HelpRow keys="/" desc="Search / filter" />
             <HelpRow keys="s" desc="Toggle Projects Sidebar" />
             <HelpRow keys="t" desc="Toggle timeline view" />
-            <HelpRow keys="Ctrl-a" desc="Toggle activity stream" />
             <HelpRow keys="p" desc="Toggle project visibility" />
             <HelpRow keys="r" desc="Refresh" />
             <HelpRow keys="?" desc="This help" />
@@ -739,7 +719,7 @@ function AppInner({ targetDirectory }: { targetDirectory?: string }) {
                 }
               })),
               // Appearance
-              ['default', 'bright', 'neon', 'mono'].map((t) => ({
+              ['default', 'bright', 'neon', 'mono', 'matrix', 'dracula', 'sunset', 'light'].map((t) => ({
                 id: `theme-${t}`,
                 label: `Switch to ${t} theme`,
                 category: 'Appearance',

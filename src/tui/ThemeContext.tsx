@@ -201,6 +201,87 @@ export const monoTheme: Theme = {
   statusColor: (s) => (s === 'cancelled' || s === 'backlog' ? 'gray' : 'white')
 };
 
+export const matrixTheme: Theme = {
+  ...defaultTheme,
+  name: 'matrix',
+  isDim: false,
+  colors: {
+    ...defaultTheme.colors,
+    text: 'green',
+    textDim: 'green',
+    border: 'green',
+    borderActive: 'greenBright',
+    accent: 'greenBright',
+    todo: 'green',
+    inProgress: 'greenBright',
+    done: 'greenBright',
+    backlog: 'gray',
+  },
+  statusColor: (s) => (s === 'blocked' ? 'red' : s === 'cancelled' ? 'gray' : 'green'),
+  actorColor: () => 'greenBright',
+};
+
+export const draculaTheme: Theme = {
+  ...defaultTheme,
+  name: 'dracula',
+  isDim: false,
+  colors: {
+    ...defaultTheme.colors,
+    text: 'white',
+    textDim: 'gray',
+    border: 'magenta',
+    borderActive: 'cyan',
+    accent: 'cyan',
+    todo: 'cyan',
+    inProgress: 'yellow',
+    done: 'green',
+    blocked: 'red',
+    review: 'magenta',
+  },
+};
+
+export const sunsetTheme: Theme = {
+  ...defaultTheme,
+  name: 'sunset',
+  isDim: false,
+  colors: {
+    ...defaultTheme.colors,
+    text: 'white',
+    textDim: 'gray',
+    border: 'red',
+    borderActive: 'yellowBright',
+    accent: 'yellowBright',
+    todo: 'yellow',
+    inProgress: 'redBright',
+    done: 'yellowBright',
+    blocked: 'red',
+    review: 'magenta',
+  },
+};
+
+export const lightTheme: Theme = {
+  ...defaultTheme,
+  name: 'light',
+  isDim: false,
+  colors: {
+    ...defaultTheme.colors,
+    text: 'black',
+    textDim: 'gray',
+    border: 'gray',
+    borderActive: 'blueBright',
+    accent: 'blueBright',
+    todo: 'blue',
+    inProgress: 'magenta',
+    done: 'green',
+    blocked: 'red',
+    backlog: 'gray',
+    warning: 'yellow',
+    success: 'green',
+  },
+  actorColor: (type) => ({ agent: 'magenta', human: 'blue', ci: 'gray', unassigned: 'gray' }[type] ?? 'black'),
+  statusColor: (s) => ({ backlog: 'gray', todo: 'blue', 'in-progress': 'magenta', done: 'green', blocked: 'red' }[s] ?? 'black'),
+};
+
 // ─── Theme Context ────────────────────────────────────────────────────────────
 
 const ThemeContext = createContext<Theme>(defaultTheme);
@@ -222,6 +303,10 @@ export function ThemeProvider({ initialThemeName, children }: { initialThemeName
   if (themeName === 'bright') activeTheme = brightTheme;
   else if (themeName === 'neon') activeTheme = neonTheme;
   else if (themeName === 'mono') activeTheme = monoTheme;
+  else if (themeName === 'matrix') activeTheme = matrixTheme;
+  else if (themeName === 'dracula') activeTheme = draculaTheme;
+  else if (themeName === 'sunset') activeTheme = sunsetTheme;
+  else if (themeName === 'light') activeTheme = lightTheme;
 
   return (
     <ThemeSetterContext.Provider value={handleSetTheme}>

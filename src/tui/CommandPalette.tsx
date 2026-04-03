@@ -73,20 +73,38 @@ export default function CommandPalette({ commands, onClose, width }: CommandPale
       <Box flexDirection="column">
         {filtered.length === 0 ? (
           <Text color={theme.colors.textDim} dimColor={theme.isDim} italic>No matches found</Text>
-        ) : (
-          filtered.slice(0, 10).map((cmd, idx) => (
-            <Box key={cmd.id}>
-              <Text color={idx === selectedIndex ? theme.colors.accent : theme.colors.text} bold={idx === selectedIndex}>
-                {idx === selectedIndex ? '▶ ' : '  '}
-                <Text color={theme.colors.textDim} dimColor={theme.isDim}>[{cmd.category}] </Text>
-                {cmd.label}
-              </Text>
-            </Box>
-          ))
-        )}
-        {filtered.length > 10 && (
-          <Text color={theme.colors.textDim} dimColor={theme.isDim}>  ... and {filtered.length - 10} more</Text>
-        )}
+        ) : (() => {
+          const MAX_VISIBLE = 10;
+          const startIndex = Math.max(0, Math.min(
+            selectedIndex - Math.floor(MAX_VISIBLE / 2),
+            filtered.length - MAX_VISIBLE
+          ));
+          const visibleItems = filtered.slice(startIndex, startIndex + MAX_VISIBLE);
+
+          return (
+            <>
+              {startIndex > 0 && (
+                <Text color={theme.colors.textDim} dimColor={theme.isDim}>   ↑ {startIndex} more above</Text>
+              )}
+              {visibleItems.map((cmd, idx) => {
+                const absoluteIdx = startIndex + idx;
+                const isSelected = absoluteIdx === selectedIndex;
+                return (
+                  <Box key={cmd.id}>
+                    <Text color={isSelected ? theme.colors.accent : theme.colors.text} bold={isSelected}>
+                      {isSelected ? '▶ ' : '  '}
+                      <Text color={theme.colors.textDim} dimColor={theme.isDim}>[{cmd.category}] </Text>
+                      {cmd.label}
+                    </Text>
+                  </Box>
+                );
+              })}
+              {filtered.length > startIndex + MAX_VISIBLE && (
+                <Text color={theme.colors.textDim} dimColor={theme.isDim}>   ↓ {filtered.length - (startIndex + MAX_VISIBLE)} more below</Text>
+              )}
+            </>
+          );
+        })()}
       </Box>
     </Box>
   );

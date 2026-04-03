@@ -1,16 +1,32 @@
 ---
 id: TASK-0050
-title: "config/load.ts — load + validate .kora.yml"
+title: config/load.ts — load + validate .kora.yml
 status: todo
 priority: high
-labels: [config, zod, validation]
-epic: EPIC-005
-depends_on: [TASK-0001]
-assigned_to: unassigned
-estimate: "2h"
-created_at: 2026-04-03T14:00:00Z
+labels:
+  - config
+  - zod
+  - validation
+estimate: 2h
+created_at: '2026-04-03T14:00:00.000Z'
+updated_at: '2026-04-03T22:11:59.949Z'
+created_by:
+  type: human
+  id: legacy
+assigned_to:
+  type: unassigned
+  id: ''
+depends_on:
+  - TASK-0001
+time_tracking:
+  started_at: null
+  paused_at: null
+  completed_at: null
+  sessions: []
+  total_seconds: 0
+comments: []
+metadata: {}
 ---
-
 ## Description
 
 Config loader that finds, reads, and validates `.kora.yml` from the

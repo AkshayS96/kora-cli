@@ -11,7 +11,18 @@ export function register(program: Command): void {
       const { render } = await import('ink');
       const React = (await import('react')).default;
       const { default: App } = await import('../../tui/App.js');
-      const { waitUntilExit } = render(React.createElement(App, { targetDirectory }));
-      await waitUntilExit();
+
+      if (process.stdout.isTTY) {
+        process.stdout.write('\x1b[?1049h');
+      }
+
+      try {
+        const { waitUntilExit } = render(React.createElement(App, { targetDirectory }));
+        await waitUntilExit();
+      } finally {
+        if (process.stdout.isTTY) {
+          process.stdout.write('\x1b[?1049l');
+        }
+      }
     });
 }

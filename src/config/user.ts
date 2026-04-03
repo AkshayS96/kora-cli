@@ -5,7 +5,7 @@ import { z } from 'zod';
 
 export const UserConfigSchema = z.object({
   ui: z.object({
-    theme: z.enum(['default', 'bright', 'neon', 'mono']).default('bright'),
+    theme: z.enum(['default', 'bright', 'neon', 'mono', 'matrix', 'dracula', 'sunset', 'light']).default('bright'),
   }).default({}),
 });
 

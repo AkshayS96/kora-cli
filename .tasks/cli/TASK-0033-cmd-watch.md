@@ -1,16 +1,34 @@
 ---
 id: TASK-0033
-title: "CLI: task watch command"
-status: todo
+title: 'CLI: task watch command'
+status: review
 priority: medium
-labels: [cli, watch, streaming, agent]
-epic: EPIC-003
-depends_on: [TASK-0012, TASK-0001]
-assigned_to: unassigned
-estimate: "2h"
-created_at: 2026-04-03T14:00:00Z
+labels:
+  - cli
+  - watch
+  - streaming
+  - agent
+estimate: 2h
+created_at: '2026-04-03T14:00:00.000Z'
+updated_at: '2026-04-03T21:11:16.644Z'
+created_by:
+  type: human
+  id: legacy
+assigned_to:
+  type: unassigned
+  id: ''
+depends_on:
+  - TASK-0012
+  - TASK-0001
+time_tracking:
+  started_at: null
+  paused_at: null
+  completed_at: null
+  sessions: []
+  total_seconds: 0
+comments: []
+metadata: {}
 ---
-
 ## Description
 
 Watch `.tasks/` for file changes and stream events to stdout as newline-delimited

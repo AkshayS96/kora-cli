@@ -48,7 +48,7 @@ function taskFilename(id: string, title: string): string {
 
 // ─── Scan ─────────────────────────────────────────────────────────────────────
 
-function scanDir(dir: string, results: Array<{ filePath: string; data: unknown }>): void {
+function scanDir(dir: string, results: Array<{ filePath: string; data: unknown; mtime?: string }>): void {
   if (!fs.existsSync(dir)) return;
 
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -70,7 +70,8 @@ function scanDir(dir: string, results: Array<{ filePath: string; data: unknown }
           if (!('description' in data) || !data.description) {
             data.description = description;
           }
-          results.push({ filePath, data });
+          const mtime = fs.statSync(filePath).mtime.toISOString();
+          results.push({ filePath, data, mtime });
         }
       } catch { /* skip malformed files */ }
     }
@@ -85,7 +86,7 @@ export async function listTasks(
   projectName?: string,
 ): Promise<Task[]> {
   const tasksDir = getTasksDir(cwd);
-  const raw: Array<{ filePath: string; data: unknown }> = [];
+  const raw: Array<{ filePath: string; data: unknown; mtime?: string }> = [];
   scanDir(tasksDir, raw);
 
   const allTasks: Task[] = [];
@@ -97,6 +98,9 @@ export async function listTasks(
         task._project = projectName;
       }
       task._filePath = filePath;
+      if (raw[allTasks.length]?.mtime) {
+        task._mtime = (raw[allTasks.length] as any).mtime;
+      }
       allTasks.push(task);
     }
   }
@@ -145,7 +149,10 @@ export async function getTask(id: string, cwd?: string): Promise<Task | null> {
       data = yaml.load(raw);
     }
     const result = TaskSchema.parse(data);
-    return result;
+    const task = result as Task;
+    task._filePath = filePath;
+    task._mtime = fs.statSync(filePath).mtime.toISOString();
+    return task;
   } catch (e) {
     if (e instanceof Error) console.error(e);
     return null;
@@ -171,9 +178,11 @@ function atomicWrite(filePath: string, obj: any): void {
   const tmp = `${filePath}.tmp`;
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   
-  // Strip ephemeral runtime fields like _project
+  // Strip ephemeral runtime fields like _project, _filePath, _mtime
   const cleanObj = { ...obj };
   delete cleanObj._project;
+  delete cleanObj._filePath;
+  delete cleanObj._mtime;
 
   if (filePath.endsWith('.md')) {
     const { description, ...frontmeta } = cleanObj;

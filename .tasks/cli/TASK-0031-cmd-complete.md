@@ -1,16 +1,33 @@
 ---
 id: TASK-0031
-title: "CLI: task complete command"
+title: 'CLI: task complete command'
 status: todo
 priority: high
-labels: [cli, complete]
-epic: EPIC-003
-depends_on: [TASK-0015, TASK-0012, TASK-0013]
-assigned_to: unassigned
-estimate: "1h"
-created_at: 2026-04-03T14:00:00Z
+labels:
+  - cli
+  - complete
+estimate: 1h
+created_at: '2026-04-03T14:00:00.000Z'
+updated_at: '2026-04-03T22:15:18.250Z'
+created_by:
+  type: human
+  id: legacy
+assigned_to:
+  type: human
+  id: akshaysolanki
+depends_on:
+  - TASK-0015
+  - TASK-0012
+  - TASK-0013
+time_tracking:
+  started_at: null
+  paused_at: null
+  completed_at: null
+  sessions: []
+  total_seconds: 0
+comments: []
+metadata: {}
 ---
-
 ## Description
 
 Mark a task as done. Records `completed_at`, computes final `total_seconds`,
