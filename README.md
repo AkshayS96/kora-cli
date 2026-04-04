@@ -11,8 +11,10 @@
 
 ---
 
-<!-- IMAGE PLACEHOLDER: Add TUI screenshot here -->
-<!-- ![Kora Board](./assets/board.png) -->
+
+<p align="center">
+  <img src="./assets/demo.gif" alt="Kora Board Demo" width="800">
+</p>
 
 ## What is Kora?
 

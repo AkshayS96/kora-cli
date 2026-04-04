@@ -1,16 +1,37 @@
 ---
 id: TASK-0036
-title: "CLI: src/cli/index.ts — root entrypoint"
-status: todo
+title: 'CLI: src/cli/index.ts — root entrypoint'
+status: in-progress
 priority: high
-labels: [cli, entrypoint]
-epic: EPIC-003
-depends_on: [TASK-0020, TASK-0021, TASK-0022, TASK-0023, TASK-0024, TASK-0025, TASK-0026]
-assigned_to: unassigned
-estimate: "1h"
-created_at: 2026-04-03T14:00:00Z
+labels:
+  - cli
+  - entrypoint
+estimate: 1h
+created_at: '2026-04-03T14:00:00.000Z'
+updated_at: '2026-04-04T00:04:35.530Z'
+created_by:
+  type: human
+  id: legacy
+assigned_to:
+  type: unassigned
+  id: ''
+depends_on:
+  - TASK-0020
+  - TASK-0021
+  - TASK-0022
+  - TASK-0023
+  - TASK-0024
+  - TASK-0025
+  - TASK-0026
+time_tracking:
+  started_at: null
+  paused_at: null
+  completed_at: null
+  sessions: []
+  total_seconds: 0
+comments: []
+metadata: {}
 ---
-
 ## Description
 
 The root CLI entrypoint that wires all commands together using commander.js.

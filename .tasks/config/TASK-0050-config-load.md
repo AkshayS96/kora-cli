@@ -1,7 +1,7 @@
 ---
 id: TASK-0050
 title: config/load.ts — load + validate .kora.yml
-status: todo
+status: in-progress
 priority: high
 labels:
   - config
@@ -9,7 +9,7 @@ labels:
   - validation
 estimate: 2h
 created_at: '2026-04-03T14:00:00.000Z'
-updated_at: '2026-04-03T22:11:59.949Z'
+updated_at: '2026-04-04T00:04:37.096Z'
 created_by:
   type: human
   id: legacy

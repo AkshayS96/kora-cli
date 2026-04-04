@@ -178,8 +178,9 @@ function atomicWrite(filePath: string, obj: any): void {
   const tmp = `${filePath}.tmp`;
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   
-  // Strip ephemeral runtime fields like _project, _filePath, _mtime
-  const cleanObj = { ...obj };
+// Strip ephemeral runtime fields like _project, _filePath, _mtime
+  // Also strip undefined fields which js-yaml cannot dump
+  const cleanObj = JSON.parse(JSON.stringify(obj));
   delete cleanObj._project;
   delete cleanObj._filePath;
   delete cleanObj._mtime;
