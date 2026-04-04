@@ -3,6 +3,7 @@ import { Box, Text, useInput } from 'ink';
 import TextInput from 'ink-text-input';
 import { Task, ALL_STATUSES, ALL_PRIORITIES } from '../core/task.js';
 import { useTheme } from './ThemeContext.js';
+import { Selector } from './Selector.js';
 
 interface EditOverlayProps {
   task: Task;
@@ -21,7 +22,7 @@ export default function EditOverlay({ task, onSave, onCancel, width, height }: E
   const [assignee, setAssignee] = useState(task.assigned_to.id);
   const [newComment, setNewComment] = useState('');
 
-  const numFields = 6; // Title, Status, Priority, Assignee, Comment, Save
+  const numFields = 7; // Title, Status, Priority, Assignee, Comment, Save, Cancel
 
   useInput((input, key) => {
     if (key.escape) {
@@ -29,44 +30,46 @@ export default function EditOverlay({ task, onSave, onCancel, width, height }: E
       return;
     }
 
-    if (key.upArrow || (input === 'k' && activeField === 5)) {
-      setActiveField(f => Math.max(0, f - 1));
+    if (key.upArrow || (input === 'k' && (activeField === 5 || activeField === 6))) {
+      setActiveField(f => f === 6 ? 5 : Math.max(0, f - 1));
       return;
     }
-    if (key.downArrow || (input === 'j' && activeField === 5)) {
+    if (key.downArrow || (input === 'j' && (activeField === 5 || activeField === 6))) {
       setActiveField(f => Math.min(numFields - 1, f + 1));
       return;
     }
 
-    // Toggle logic for Enums
-    if (activeField === 1) { // Status
-      if (key.leftArrow || input === 'h') {
+    // Horizontal navigation for Selectors and Bottom Buttons
+    if (key.leftArrow || input === 'h') {
+      if (activeField === 1) { // Status
         const idx = ALL_STATUSES.indexOf(status);
         if (idx > 0) setStatus(ALL_STATUSES[idx - 1]!);
-      }
-      if (key.rightArrow || input === 'l') {
-        const idx = ALL_STATUSES.indexOf(status);
-        if (idx < ALL_STATUSES.length - 1) setStatus(ALL_STATUSES[idx + 1]!);
+      } else if (activeField === 2) { // Priority
+        const idx = ALL_PRIORITIES.indexOf(priority);
+        if (idx > 0) setPriority(ALL_PRIORITIES[idx - 1]!);
+      } else if (activeField === 6) { // On Cancel, move to Save
+        setActiveField(5);
       }
     }
 
-    if (activeField === 2) { // Priority
-      if (key.leftArrow || input === 'h') {
-        const idx = ALL_PRIORITIES.indexOf(priority);
-        if (idx > 0) setPriority(ALL_PRIORITIES[idx - 1]!);
-      }
-      if (key.rightArrow || input === 'l') {
+    if (key.rightArrow || input === 'l') {
+      if (activeField === 1) { // Status
+        const idx = ALL_STATUSES.indexOf(status);
+        if (idx < ALL_STATUSES.length - 1) setStatus(ALL_STATUSES[idx + 1]!);
+      } else if (activeField === 2) { // Priority
         const idx = ALL_PRIORITIES.indexOf(priority);
         if (idx < ALL_PRIORITIES.length - 1) setPriority(ALL_PRIORITIES[idx + 1]!);
+      } else if (activeField === 5) { // On Save, move to Cancel
+        setActiveField(6);
       }
     }
 
     if (key.return) {
       if (activeField === 5) {
-        // Save
         void executeSave();
+      } else if (activeField === 6) {
+        onCancel();
       } else {
-        // Advance cursor
         setActiveField(f => f + 1);
       }
     }
@@ -98,8 +101,8 @@ export default function EditOverlay({ task, onSave, onCancel, width, height }: E
         borderColor={theme.colors.borderActive}
         paddingX={3}
         paddingY={1}
-        width={56}
-        backgroundColor="#000000" // prevent bleed
+        width={64}
+        backgroundColor="#000000"
       >
         <Box justifyContent="center" marginBottom={1}>
           <Text bold color={theme.colors.accent}>✦ Edit Task: {task.id}</Text>
@@ -110,57 +113,97 @@ export default function EditOverlay({ task, onSave, onCancel, width, height }: E
           isActive={activeField === 0}
           theme={theme}
         >
-          {activeField === 0 ? (
-            <TextInput value={title} onChange={setTitle} placeholder="Title..." />
-          ) : (
-            <Text color={title ? theme.colors.text : theme.colors.textDim}>{title || 'empty'}</Text>
-          )}
+          <Box 
+            flexGrow={1} 
+            borderStyle="single" 
+            borderColor={activeField === 0 ? theme.colors.borderActive : theme.colors.border}
+            paddingX={1}
+          >
+            <TextInput 
+              value={title} 
+              onChange={setTitle} 
+              placeholder="Title..." 
+              focus={activeField === 0}
+            />
+          </Box>
         </FieldRow>
 
         <FieldRow label="Status" isActive={activeField === 1} theme={theme}>
-          <Text color={activeField === 1 ? theme.colors.warning : theme.colors.text}>
-            {activeField === 1 ? `◀ ${status} ▶` : status}
-          </Text>
+          <Selector 
+            options={ALL_STATUSES} 
+            value={status} 
+            onChange={setStatus} 
+            isActive={activeField === 1} 
+          />
         </FieldRow>
 
         <FieldRow label="Priority" isActive={activeField === 2} theme={theme}>
-          <Text color={activeField === 2 ? theme.colors.warning : theme.colors.text}>
-            {activeField === 2 ? `◀ ${priority} ▶` : priority}
-          </Text>
+          <Selector 
+            options={ALL_PRIORITIES} 
+            value={priority} 
+            onChange={setPriority} 
+            isActive={activeField === 2} 
+          />
         </FieldRow>
 
         <FieldRow label="Assignee" isActive={activeField === 3} theme={theme}>
-          {activeField === 3 ? (
-            <TextInput value={assignee} onChange={setAssignee} placeholder="user..." />
-          ) : (
-            <Text color={assignee ? theme.colors.text : theme.colors.textDim}>{assignee || 'unassigned'}</Text>
-          )}
-        </FieldRow>
-
-        <Box marginTop={1} marginBottom={0}>
-          <Text color={activeField === 4 ? theme.colors.accent : theme.colors.textDim}>Append Comment:</Text>
-        </Box>
-        <Box 
-          borderStyle="single" 
-          borderColor={activeField === 4 ? theme.colors.borderActive : theme.colors.border} 
-          paddingX={1}
-          marginBottom={1}
-        >
-          {activeField === 4 ? (
-            <TextInput value={newComment} onChange={setNewComment} placeholder="Add a note..." />
-          ) : (
-            <Text color={theme.colors.textDim}>{newComment || '...'}</Text>
-          )}
-        </Box>
-
-        <Box justifyContent="space-between">
-          <Text color={theme.colors.textDim} dimColor={theme.isDim}>Esc: Cancel</Text>
-          <Text color={theme.colors.accent} dimColor={theme.isDim}>↑/↓: Navigate</Text>
-          <Box
-            backgroundColor={activeField === 5 ? theme.colors.borderActive : undefined}
+          <Box 
+            flexGrow={1} 
+            borderStyle="single" 
+            borderColor={activeField === 3 ? theme.colors.borderActive : theme.colors.border}
             paddingX={1}
           >
-            <Text color={activeField === 5 ? 'black' : theme.colors.textDim}> [ SAVE ] </Text>
+            <TextInput 
+              value={assignee} 
+              onChange={setAssignee} 
+              placeholder="user..." 
+              focus={activeField === 3}
+            />
+          </Box>
+        </FieldRow>
+
+        <Box marginTop={1} flexDirection="column">
+          <Text color={activeField === 4 ? theme.colors.accent : theme.colors.textDim} bold>
+            Append Comment:
+          </Text>
+          <Box 
+            borderStyle="single" 
+            borderColor={activeField === 4 ? theme.colors.borderActive : theme.colors.border} 
+            paddingX={1}
+            height={3}
+          >
+            <TextInput 
+              value={newComment} 
+              onChange={setNewComment} 
+              placeholder="Add a note (this will be added as a comment)..." 
+              focus={activeField === 4}
+            />
+          </Box>
+        </Box>
+
+        <Box marginTop={1} justifyContent="space-between" alignItems="center">
+          <Box gap={2}>
+            <Text color={theme.colors.textDim} dimColor={theme.isDim}>[Esc] Cancel</Text>
+            <Text color={theme.colors.textDim} dimColor={theme.isDim}>[Tab] Navigate</Text>
+          </Box>
+          
+          <Box gap={1}>
+            <Box
+              backgroundColor={activeField === 5 ? theme.colors.bgActive : theme.colors.bgDim}
+              paddingX={2}
+            >
+              <Text color={activeField === 5 ? theme.colors.textActive : theme.colors.accent} bold>
+                SAVE
+              </Text>
+            </Box>
+            <Box
+              backgroundColor={activeField === 6 ? theme.colors.bgActive : theme.colors.bgDim}
+              paddingX={2}
+            >
+              <Text color={activeField === 6 ? theme.colors.textActive : theme.colors.textDim}>
+                CANCEL
+              </Text>
+            </Box>
           </Box>
         </Box>
       </Box>
@@ -170,9 +213,9 @@ export default function EditOverlay({ task, onSave, onCancel, width, height }: E
 
 function FieldRow({ label, isActive, theme, children }: { label: string, isActive: boolean, theme: any, children: React.ReactNode }) {
   return (
-    <Box marginBottom={1}>
-      <Box width={12}>
-        <Text color={isActive ? theme.colors.accent : theme.colors.textDim}>{label}:</Text>
+    <Box marginBottom={1} alignItems="center">
+      <Box width={10}>
+        <Text color={isActive ? theme.colors.accent : theme.colors.textDim} bold>{label}:</Text>
       </Box>
       <Box flexGrow={1}>
         {children}

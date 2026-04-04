@@ -69,6 +69,7 @@ const commands = [
   './commands/export.js',
   './commands/config.js',
   './commands/setup.js',
+  './commands/knowledge.js',
 ];
 
 async function main() {

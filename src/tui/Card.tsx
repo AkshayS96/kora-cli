@@ -55,42 +55,53 @@ export const Card = React.memo(({
   const pct = task.context_handoff?.progress_pct ?? null;
   const inner = width - 4;
 
+  const priorityColor = theme.colors[task.priority as keyof typeof theme.colors] || theme.colors.textDim;
+  const actorIcon = task.assigned_to.type === 'agent' ? theme.icons.agent : theme.icons.human;
+  const actorColor = theme.actorColor(task.assigned_to.type as any);
+
   // ── Compact mode: 1-line card ──────────────────────────────────────────────
   if (compact) {
-    const titleWidth = width - 20;
     return (
-      <Box>
-        <Text color={theme.colors.textDim} dimColor={theme.isDim}>{truncate(task.id, 12).padEnd(12)} </Text>
-        <Text color={isSelected ? theme.colors.accent : theme.colors.text} bold={isSelected}>
-          {truncate(task.title, titleWidth)}
+      <Box paddingX={1} backgroundColor={isSelected ? theme.colors.bgActive : undefined}>
+        <Text color={isSelected ? theme.colors.textActive : priorityColor} bold>
+          {task.priority[0].toUpperCase()}
         </Text>
-        <Text color={theme.colors.textDim} dimColor={theme.isDim}>{' ' + timestamp}</Text>
+        <Text color={isSelected ? theme.colors.textActive : theme.colors.text} bold={isSelected} wrap="truncate">
+          {' ' + truncate(task.title, width - 20)}
+        </Text>
+        <Box flexGrow={1} />
+        <Text color={isSelected ? theme.colors.textActive : theme.colors.textDim} dimColor={theme.isDim}>{timestamp}</Text>
       </Box>
     );
   }
 
-  // ── Normal card — terminal style ──────────────────────────────────────────
+  // ── Normal card ───────────────────────────────────────────────────────────
   const borderColor = isSelected ? theme.colors.borderActive : theme.colors.border;
 
   return (
     <Box
       flexDirection="column"
-      borderStyle="single"
+      borderStyle="round"
       borderColor={borderColor}
       paddingX={1}
       marginBottom={0}
+      backgroundColor={isSelected ? theme.colors.bgDim : undefined}
     >
-      {/* Row 1: Task ID (left) + Timestamp (right) */}
+      {/* Row 1: Priority + ID + Actor */}
       <Box justifyContent="space-between">
-        <Text color={isSelected ? theme.colors.accent : theme.colors.textDim} dimColor={!isSelected && theme.isDim}>
-          {truncate(task.id.toUpperCase(), 14)}
-        </Text>
-        <Text color={theme.colors.textDim} dimColor={theme.isDim}>
-          {timestamp}
-        </Text>
+        <Box gap={1}>
+          <Text color={priorityColor} bold>[{task.priority.toUpperCase()}]</Text>
+          <Text color={isSelected ? theme.colors.accent : theme.colors.textDim}>
+            {task.id}
+          </Text>
+        </Box>
+        <Box gap={1}>
+          <Text color={actorColor}>{actorIcon}</Text>
+          <Text color={theme.colors.textDim}>{timestamp}</Text>
+        </Box>
       </Box>
 
-      {/* Row 2: Title — bold, dominant */}
+      {/* Row 2: Title */}
       <Box marginY={0}>
         {isEditingTitle ? (
           <Box borderStyle="single" borderColor={theme.colors.warning} paddingX={1} flexGrow={1}>
@@ -103,38 +114,39 @@ export const Card = React.memo(({
           </Box>
         ) : (
           <Text
-            color={isSelected ? theme.colors.text : theme.colors.text}
+            color={isSelected ? theme.colors.accent : theme.colors.text}
             bold
-            wrap="truncate"
+            wrap="wrap"
           >
-            {truncate(task.title, inner)}
+            {truncate(task.title, inner * 2)}
           </Text>
         )}
       </Box>
 
-      {/* Row 3: Label pills */}
-      <Box gap={1}>
-        {task.labels.slice(0, 3).map(l => (
-          <Text key={l} color={theme.colors.textDim} dimColor={theme.isDim}>
-            [{l}]
-          </Text>
-        ))}
-        {showProject && task._project && (
-          <Text color={theme.colors.textDim} dimColor={theme.isDim}>
-            [{truncate(task._project, 10)}]
-          </Text>
-        )}
-      </Box>
-
-      {/* Row 4: Progress bar (only if present) */}
-      {pct !== null && (
-        <Box>
-          <Text color={pct >= 80 ? theme.colors.success : pct >= 40 ? theme.colors.warning : theme.colors.textDim}>
-            {renderProgress(pct, Math.max(4, Math.floor(inner * 0.55)))}
-          </Text>
-          <Text color={theme.colors.textDim} dimColor={theme.isDim}> {pct}%</Text>
+      {/* Row 3: Metadata & Labels */}
+      <Box justifyContent="space-between" alignItems="flex-end" marginTop={0}>
+        <Box gap={1}>
+          {task.labels.length > 0 && (
+            <Text color={theme.colors.todo} dimColor={theme.isDim}>
+              {task.labels.slice(0, 2).map(l => `#${l}`).join(' ')}
+            </Text>
+          )}
+          {showProject && task._project && (
+            <Text color={theme.colors.textDim} dimColor={theme.isDim}>
+              @{truncate(task._project, 10)}
+            </Text>
+          )}
         </Box>
-      )}
+        
+        {pct !== null && (
+          <Box gap={1}>
+            <Text color={theme.colors.textDim}>{pct}%</Text>
+            <Text color={pct >= 80 ? theme.colors.success : theme.colors.warning}>
+              {renderProgress(pct, 8)}
+            </Text>
+          </Box>
+        )}
+      </Box>
     </Box>
   );
 });

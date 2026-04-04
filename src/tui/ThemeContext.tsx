@@ -1,13 +1,12 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import { setUserTheme } from '../config/user.js';
 
 // ─── Theme Interface ──────────────────────────────────────────────────────────
 
 export interface Theme {
   name: string;
-  isDim: boolean; // Controls whether dimColor is used for structural/secondary elements
+  isDim: boolean;
   colors: {
-    // Status
     backlog: string;
     todo: string;
     inProgress: string;
@@ -15,34 +14,33 @@ export interface Theme {
     review: string;
     done: string;
     cancelled: string;
-
-    // Actor types
     agent: string;
     human: string;
     ci: string;
     unassigned: string;
-
-    // Priority accents
     critical: string;
     high: string;
     medium: string;
     low: string;
-
-    // Surface
     text: string;
     textDim: string;
     border: string;
     borderActive: string;
     accent: string;
+    accentSecondary: string;
     warning: string;
     success: string;
+    error: string;
+    bgActive: string;
+    textActive: string;
+    bgDim: string;
+    bgHeader: string;
   };
   icons: {
     agent: string;
     human: string;
     ci: string;
     unknown: string;
-
     comment: string;
     statusChange: string;
     handoff: string;
@@ -53,25 +51,23 @@ export interface Theme {
     new: string;
     search: string;
     help: string;
+    knowledge: string;
+    task: string;
+    dashboard: string;
   };
   statusLabels: Record<string, string>;
   priorityBorderColors: Record<string, string>;
-  
-  // Helpers
   actorColor: (type: 'human' | 'agent' | 'ci' | 'unassigned') => string;
   statusColor: (status: string) => string;
 }
 
 const noColor = !!process.env['NO_COLOR'];
 
-// ─── Shared Base ──────────────────────────────────────────────────────────────
-
 const baseIcons = {
-  agent:    noColor ? '[A]' : '⬡',
-  human:    noColor ? '[H]' : '◉',
-  ci:       noColor ? '[C]' : '⚙',
-  unknown:  noColor ? '[?]' : '○',
-
+  agent:    '⬡',
+  human:    '◉',
+  ci:       '⚙',
+  unknown:  '○',
   comment:  '💬',
   statusChange: '🔄',
   handoff:  '🤝',
@@ -82,6 +78,9 @@ const baseIcons = {
   new:      '✦',
   search:   '🔍',
   help:     '?',
+  knowledge: '▶',
+  task:     '•',
+  dashboard: '⊞',
 };
 
 const baseStatusLabels = {
@@ -96,195 +95,94 @@ const baseStatusLabels = {
 
 // ─── Themes ───────────────────────────────────────────────────────────────────
 
-export const defaultTheme: Theme = {
+export const tokyoNightTheme: Theme = {
   name: 'default',
-  isDim: !noColor, // true usually
+  isDim: false,
   colors: {
-    backlog:    noColor ? 'white' : 'gray',
-    todo:       noColor ? 'white' : 'cyan',
-    inProgress: noColor ? 'white' : 'yellow',
-    blocked:    noColor ? 'white' : 'red',
-    review:     noColor ? 'white' : 'magenta',
-    done:       noColor ? 'white' : 'green',
-    cancelled:  noColor ? 'white' : 'gray',
-
-    agent:      noColor ? 'white' : 'yellow',
-    human:      noColor ? 'white' : 'blue',
-    ci:         noColor ? 'white' : 'gray',
-    unassigned: noColor ? 'white' : 'gray',
-
-    critical: noColor ? 'white' : 'red',
-    high:     noColor ? 'white' : 'yellow',
-    medium:   noColor ? 'white' : 'cyan',
-    low:      noColor ? 'white' : 'gray',
-
-    text:       noColor ? 'white' : 'white',
-    textDim:    noColor ? 'gray'  : 'gray',
-    border:     noColor ? 'gray'  : 'gray',
-    borderActive: noColor ? 'white' : 'cyan',
-    accent:     noColor ? 'white' : 'cyan',
-    warning:    noColor ? 'white' : 'yellow',
-    success:    noColor ? 'white' : 'green',
+    backlog:    '#565f89',
+    todo:       '#7aa2f7',
+    inProgress: '#e0af68',
+    blocked:    '#f7768e',
+    review:     '#bb9af7',
+    done:       '#9ece6a',
+    cancelled:  '#414868',
+    agent:      '#ff9e64',
+    human:      '#7dcfff',
+    ci:         '#c0caf5',
+    unassigned: '#565f89',
+    critical:   '#f7768e',
+    high:       '#e0af68',
+    medium:     '#7aa2f7',
+    low:        '#565f89',
+    text:       '#c0caf5',
+    textDim:    '#565f89',
+    border:     '#24283b',
+    borderActive: '#7aa2f7',
+    accent:     '#bb9af7',
+    accentSecondary: '#7dcfff',
+    warning:    '#e0af68',
+    success:    '#9ece6a',
+    error:      '#f7768e',
+    bgActive:   '#364a82',
+    textActive: '#ffffff',
+    bgDim:      '#1a1b26',
+    bgHeader:   '#16161e',
   },
   icons: baseIcons,
   statusLabels: baseStatusLabels,
-  priorityBorderColors: { critical: 'red', high: 'yellow', medium: 'blue', low: 'gray' },
-  actorColor: function(type) {
-    return { agent: 'yellow', human: 'blue', ci: 'gray', unassigned: 'gray' }[type] ?? 'white';
-  },
-  statusColor: function(status) {
-    return {
-      backlog: 'gray', todo: 'cyan', 'in-progress': 'yellow',
-      blocked: 'red', review: 'magenta', done: 'green', cancelled: 'gray',
-    }[status] ?? 'white';
-  }
-};
-
-export const brightTheme: Theme = {
-  ...defaultTheme,
-  name: 'bright',
-  isDim: false, // NO dimming
-  colors: {
-    ...defaultTheme.colors,
-    backlog:    noColor ? 'white' : 'white',
-    todo:       noColor ? 'white' : 'cyanBright',
-    inProgress: noColor ? 'white' : 'yellowBright',
-    blocked:    noColor ? 'white' : 'redBright',
-    review:     noColor ? 'white' : 'magentaBright',
-    done:       noColor ? 'white' : 'greenBright',
-    cancelled:  noColor ? 'white' : 'gray',
-
-    agent:      noColor ? 'white' : 'yellowBright',
-    human:      noColor ? 'white' : 'blueBright',
-    ci:         noColor ? 'white' : 'white',
-    unassigned: noColor ? 'white' : 'gray',
-
-    textDim:    noColor ? 'white' : 'gray', // keep slightly gray but not dim
-    border:     noColor ? 'white' : 'white',
-    borderActive: noColor ? 'white' : 'cyanBright',
-  },
-  actorColor: function(type) {
-    return { agent: 'yellowBright', human: 'blueBright', ci: 'white', unassigned: 'gray' }[type] ?? 'white';
-  },
-  statusColor: function(status) {
-    return {
-      backlog: 'white', todo: 'cyanBright', 'in-progress': 'yellowBright',
-      blocked: 'redBright', review: 'magentaBright', done: 'greenBright', cancelled: 'gray',
-    }[status] ?? 'white';
-  }
-};
-
-export const neonTheme: Theme = {
-  ...defaultTheme,
-  name: 'neon',
-  isDim: false,
-  colors: {
-    ...brightTheme.colors,
-    text:       noColor ? 'white' : 'magentaBright',
-    border:     noColor ? 'white' : 'cyanBright',
-    borderActive: noColor ? 'white' : 'magentaBright',
-    accent:     noColor ? 'white' : 'yellowBright',
-  },
-};
-
-export const monoTheme: Theme = {
-  ...defaultTheme,
-  name: 'mono',
-  isDim: true,
-  colors: {
-    ...defaultTheme.colors,
-    backlog: 'white', todo: 'white', inProgress: 'white', blocked: 'white', review: 'white', done: 'white', cancelled: 'gray',
-    agent: 'white', human: 'white', ci: 'gray', unassigned: 'gray',
-    critical: 'white', high: 'white', medium: 'white', low: 'gray',
-  },
-  actorColor: () => 'white',
-  statusColor: (s) => (s === 'cancelled' || s === 'backlog' ? 'gray' : 'white')
-};
-
-export const matrixTheme: Theme = {
-  ...defaultTheme,
-  name: 'matrix',
-  isDim: false,
-  colors: {
-    ...defaultTheme.colors,
-    text: 'green',
-    textDim: 'green',
-    border: 'green',
-    borderActive: 'greenBright',
-    accent: 'greenBright',
-    todo: 'green',
-    inProgress: 'greenBright',
-    done: 'greenBright',
-    backlog: 'gray',
-  },
-  statusColor: (s) => (s === 'blocked' ? 'red' : s === 'cancelled' ? 'gray' : 'green'),
-  actorColor: () => 'greenBright',
+  priorityBorderColors: { critical: '#f7768e', high: '#e0af68', medium: '#7aa2f7', low: '#565f89' },
+  actorColor: (type) => ({ agent: '#ff9e64', human: '#7dcfff', ci: '#c0caf5', unassigned: '#565f89' }[type] ?? '#c0caf5'),
+  statusColor: (status) => ({
+    backlog: '#565f89', todo: '#7aa2f7', 'in-progress': '#e0af68',
+    blocked: '#f7768e', review: '#bb9af7', done: '#9ece6a', cancelled: '#414868',
+  }[status] ?? '#c0caf5')
 };
 
 export const draculaTheme: Theme = {
-  ...defaultTheme,
+  ...tokyoNightTheme,
   name: 'dracula',
-  isDim: false,
   colors: {
-    ...defaultTheme.colors,
-    text: 'white',
-    textDim: 'gray',
-    border: 'magenta',
-    borderActive: 'cyan',
-    accent: 'cyan',
-    todo: 'cyan',
-    inProgress: 'yellow',
-    done: 'green',
-    blocked: 'red',
-    review: 'magenta',
-  },
+    ...tokyoNightTheme.colors,
+    bgDim: '#282a36',
+    bgHeader: '#21222c',
+    text: '#f8f8f2',
+    textDim: '#6272a4',
+    accent: '#bd93f9',
+    accentSecondary: '#8be9fd',
+    border: '#44475a',
+    borderActive: '#bd93f9',
+    bgActive: '#44475a',
+    todo: '#8be9fd',
+    inProgress: '#f1fa8c',
+    done: '#50fa7b',
+    blocked: '#ff5555',
+  }
 };
 
-export const sunsetTheme: Theme = {
-  ...defaultTheme,
-  name: 'sunset',
-  isDim: false,
+export const matrixTheme: Theme = {
+  ...tokyoNightTheme,
+  name: 'matrix',
   colors: {
-    ...defaultTheme.colors,
-    text: 'white',
-    textDim: 'gray',
-    border: 'red',
-    borderActive: 'yellowBright',
-    accent: 'yellowBright',
-    todo: 'yellow',
-    inProgress: 'redBright',
-    done: 'yellowBright',
-    blocked: 'red',
-    review: 'magenta',
-  },
-};
-
-export const lightTheme: Theme = {
-  ...defaultTheme,
-  name: 'light',
-  isDim: false,
-  colors: {
-    ...defaultTheme.colors,
-    text: 'black',
-    textDim: 'gray',
-    border: 'gray',
-    borderActive: 'blueBright',
-    accent: 'blueBright',
-    todo: 'blue',
-    inProgress: 'magenta',
-    done: 'green',
-    blocked: 'red',
-    backlog: 'gray',
-    warning: 'yellow',
-    success: 'green',
-  },
-  actorColor: (type) => ({ agent: 'magenta', human: 'blue', ci: 'gray', unassigned: 'gray' }[type] ?? 'black'),
-  statusColor: (s) => ({ backlog: 'gray', todo: 'blue', 'in-progress': 'magenta', done: 'green', blocked: 'red' }[s] ?? 'black'),
+    ...tokyoNightTheme.colors,
+    bgDim: '#000000',
+    bgHeader: '#000000',
+    text: '#00ff00',
+    textDim: '#008800',
+    accent: '#00ff00',
+    accentSecondary: '#55ff55',
+    border: '#004400',
+    borderActive: '#00ff00',
+    bgActive: '#004400',
+    todo: '#00ff00',
+    inProgress: '#00ff00',
+    done: '#ffffff',
+    blocked: '#ff0000',
+  }
 };
 
 // ─── Theme Context ────────────────────────────────────────────────────────────
 
-const ThemeContext = createContext<Theme>(defaultTheme);
+const ThemeContext = createContext<Theme>(tokyoNightTheme);
 const ThemeSetterContext = createContext<(name: string) => void>(() => {});
 
 export function ThemeProvider({ initialThemeName, children }: { initialThemeName: string, children: React.ReactNode }) {
@@ -299,14 +197,9 @@ export function ThemeProvider({ initialThemeName, children }: { initialThemeName
     }
   };
 
-  let activeTheme = defaultTheme;
-  if (themeName === 'bright') activeTheme = brightTheme;
-  else if (themeName === 'neon') activeTheme = neonTheme;
-  else if (themeName === 'mono') activeTheme = monoTheme;
+  let activeTheme = tokyoNightTheme;
+  if (themeName === 'dracula') activeTheme = draculaTheme;
   else if (themeName === 'matrix') activeTheme = matrixTheme;
-  else if (themeName === 'dracula') activeTheme = draculaTheme;
-  else if (themeName === 'sunset') activeTheme = sunsetTheme;
-  else if (themeName === 'light') activeTheme = lightTheme;
 
   return (
     <ThemeSetterContext.Provider value={handleSetTheme}>

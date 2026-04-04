@@ -51,6 +51,14 @@ Tasks are stored as markdown files in \`.kora/tasks/\`.
 - Priorities: low, medium, high, critical
 - Use \`--labels\` to tag tasks (e.g. \`--labels core,ui\`)
 
+### Project Knowledge Base (Incremental Synthesis):
+- Knowledge is stored in \`.kora/wiki/\` as \`KNOWLEDGE-XXXX.md\` files.
+- Run \`kora knowledge list\` to see existing knowledge entities.
+- Run \`kora knowledge create "Title" --type <type> --content "..."\` to synthesize new knowledge.
+- Types: concept, person, system, event, doc_summary, technical_spec, meeting_notes.
+- When you learn something persistent (not just task-specific), file it in the Knowledge Base.
+- Link tasks to knowledge by mentioning the KNOWLEDGE-ID in task comments.
+
 ### Task lifecycle:
 \`\`\`
 backlog → todo → in-progress → review → done

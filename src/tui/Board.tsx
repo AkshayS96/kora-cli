@@ -14,7 +14,7 @@ interface BoardProps {
   tasks: Task[];
   selectedCol: number;
   selectedRow: number;
-  activePane: 'board' | 'detail' | 'search' | 'help' | 'edit' | 'sidebar';
+  activePane: 'board' | 'detail' | 'search' | 'help' | 'edit' | 'sidebar' | 'knowledge-list' | 'knowledge-content' | 'dashboard' | 'knowledge-edit' | 'tabs';
   width: number;
   height: number;
   showProjects: boolean;

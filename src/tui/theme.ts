@@ -8,7 +8,7 @@ export const theme = {
   colors: {
     // Status
     backlog:    noColor ? 'white' : 'gray',
-    todo:       noColor ? 'white' : 'cyan',
+    todo:       noColor ? 'white' : 'blue',
     inProgress: noColor ? 'white' : 'yellow',
     blocked:    noColor ? 'white' : 'red',
     review:     noColor ? 'white' : 'magenta',
@@ -21,19 +21,19 @@ export const theme = {
     ci:         noColor ? 'white' : 'gray',
     unassigned: noColor ? 'white' : 'gray',
 
-    // Priority borders
-    critical: noColor ? 'white' : 'red',
-    high:     noColor ? 'white' : 'yellow',
-    medium:   noColor ? 'white' : 'cyan',
-    low:      noColor ? 'white' : 'gray',
-
-    // Surface
+    // UI Surface
     text:       noColor ? 'white' : 'white',
     textDim:    noColor ? 'gray'  : 'gray',
     border:     noColor ? 'gray'  : 'gray',
+    borderActive: noColor ? 'white' : 'cyan',
     accent:     noColor ? 'white' : 'cyan',
     warning:    noColor ? 'white' : 'yellow',
     success:    noColor ? 'white' : 'green',
+    
+    // Selection/Interaction
+    bgActive:   noColor ? 'white' : 'cyan',
+    textActive: noColor ? 'black' : 'black',
+    bgDim:      noColor ? 'black' : '#1a1a1a',
   },
 
   icons: {
@@ -52,6 +52,8 @@ export const theme = {
     new:      '✦',
     search:   '🔍',
     help:     '?',
+    knowledge: '▶',
+    task:     '•',
   },
 
   statusLabels: {
@@ -62,13 +64,6 @@ export const theme = {
     review:       'REVIEW',
     done:         'DONE',
     cancelled:    'CANCLD',
-  } as Record<string, string>,
-
-  priorityBorderColors: {
-    critical: 'red',
-    high:     'yellow',
-    medium:   'blue',
-    low:      'gray',
   } as Record<string, string>,
 
   actorColor: (type: 'human' | 'agent' | 'ci' | 'unassigned') => {

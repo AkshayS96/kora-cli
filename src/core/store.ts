@@ -3,7 +3,8 @@ import path from 'path';
 import yaml from 'js-yaml';
 import matter from 'gray-matter';
 import { TaskSchema, type Task, type Status, type Priority, type Comment } from './task.js';
-import { generateTaskId } from './ids.js';
+import { KnowledgeSchema, type Knowledge } from './knowledge.js';
+import { generateTaskId, generateKnowledgeId } from './ids.js';
 import { discoverWorkspaces, WorkspaceConfig } from './discovery.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -34,6 +35,10 @@ export function getTasksDir(cwd?: string): string {
   return path.join(cwd ?? process.cwd(), '.kora', 'tasks');
 }
 
+export function getWikiDir(cwd?: string): string {
+  return path.join(cwd ?? process.cwd(), '.kora', 'wiki');
+}
+
 function slugify(title: string): string {
   return title
     .toLowerCase()
@@ -48,15 +53,19 @@ function taskFilename(id: string, title: string): string {
 
 // ─── Scan ─────────────────────────────────────────────────────────────────────
 
-function scanDir(dir: string, results: Array<{ filePath: string; data: unknown; mtime?: string }>): void {
+function scanDir(
+  dir: string, 
+  results: Array<{ filePath: string; data: unknown; mtime?: string }>,
+  prefix: string = 'TASK-'
+): void {
   if (!fs.existsSync(dir)) return;
 
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (entry.isDirectory()) {
       if (!EXCLUDED_DIRS.has(entry.name)) {
-        scanDir(path.join(dir, entry.name), results);
+        scanDir(path.join(dir, entry.name), results, prefix);
       }
-    } else if (entry.name.startsWith('TASK-') && entry.name.endsWith('.md')) {
+    } else if (entry.name.startsWith(prefix) && entry.name.endsWith('.md')) {
       const filePath = path.join(dir, entry.name);
       try {
         const raw = fs.readFileSync(filePath, 'utf8');
@@ -172,6 +181,66 @@ export async function findTaskFile(id: string, cwd?: string): Promise<string | n
   return null;
 }
 
+// ─── Read Operations (Knowledge) ──────────────────────────────────────────────
+
+export async function listKnowledge(
+  cwd?: string,
+  projectName?: string,
+): Promise<Knowledge[]> {
+  const wikiDir = getWikiDir(cwd);
+  const raw: Array<{ filePath: string; data: unknown; mtime?: string }> = [];
+  scanDir(wikiDir, raw, 'KNOWLEDGE-');
+
+  const allKnowledge: Knowledge[] = [];
+  for (const { filePath, data } of raw) {
+    const result = KnowledgeSchema.safeParse(data);
+    if (result.success) {
+      const entry = result.data as Knowledge;
+      if (projectName) {
+        entry._project = projectName;
+      }
+      entry._filePath = filePath;
+      if (raw[allKnowledge.length]?.mtime) {
+        entry._mtime = (raw[allKnowledge.length] as any).mtime;
+      }
+      allKnowledge.push(entry);
+    }
+  }
+
+  return allKnowledge;
+}
+
+export async function getKnowledge(id: string, cwd?: string): Promise<Knowledge | null> {
+  const filePath = await findKnowledgeFile(id, cwd);
+  if (!filePath) return null;
+  try {
+    const raw = fs.readFileSync(filePath, 'utf8');
+    const parsed = matter(raw);
+    const data = { ...parsed.data, description: parsed.content.trim() || '' };
+    const result = KnowledgeSchema.parse(data);
+    const entry = result as Knowledge;
+    entry._filePath = filePath;
+    entry._mtime = fs.statSync(filePath).mtime.toISOString();
+    return entry;
+  } catch (e) {
+    if (e instanceof Error) console.error(e);
+    return null;
+  }
+}
+
+export async function findKnowledgeFile(id: string, cwd?: string): Promise<string | null> {
+  const wikiDir = getWikiDir(cwd);
+  const raw: Array<{ filePath: string; data: unknown }> = [];
+  scanDir(wikiDir, raw, 'KNOWLEDGE-');
+
+  for (const { filePath, data } of raw) {
+    if (data && typeof data === 'object' && 'id' in data && (data as Record<string, unknown>).id === id) {
+      return filePath;
+    }
+  }
+  return null;
+}
+
 // ─── Write Operations (Atomic) ────────────────────────────────────────────────
 
 function atomicWrite(filePath: string, obj: any): void {
@@ -195,6 +264,50 @@ function atomicWrite(filePath: string, obj: any): void {
   }
   
   fs.renameSync(tmp, filePath);
+}
+
+export async function createKnowledge(
+  input: Omit<Knowledge, 'id' | 'created_at' | 'updated_at'>,
+  cwd?: string,
+): Promise<Knowledge> {
+  const now = new Date().toISOString();
+  const id = generateKnowledgeId();
+
+  const entry: Knowledge = KnowledgeSchema.parse({
+    ...input,
+    id,
+    created_at: now,
+    updated_at: now,
+  });
+
+  const wikiDir = getWikiDir(cwd);
+  const filePath = path.join(wikiDir, taskFilename(id, entry.title));
+
+  atomicWrite(filePath, entry);
+  return { ...entry, _filePath: filePath };
+}
+
+export async function updateKnowledge(
+  id: string,
+  patch: Partial<Knowledge>,
+  cwd?: string,
+): Promise<Knowledge> {
+  const filePath = (patch as any)._filePath ?? await findKnowledgeFile(id, cwd);
+  if (!filePath) throw new Error(`Knowledge entry ${id} not found`);
+
+  const raw = fs.readFileSync(filePath, 'utf8');
+  const parsed = matter(raw);
+  const data = { ...parsed.data, description: parsed.content.trim() || '' };
+  const existing = KnowledgeSchema.parse(data);
+  const updated: Knowledge = KnowledgeSchema.parse({
+    ...existing,
+    ...patch,
+    id: existing.id, // never overwrite id
+    updated_at: new Date().toISOString(),
+  });
+
+  atomicWrite(filePath, updated);
+  return { ...updated, _filePath: filePath };
 }
 
 export async function createTask(
