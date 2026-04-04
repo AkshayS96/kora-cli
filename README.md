@@ -37,8 +37,8 @@ npm install -g kora-dev
 Or use without installing:
 
 ```bash
-npx kora-cli init
-npx kora-cli board
+npx kora-dev init
+npx kora-dev board
 ```
 
 ## Quick Start
