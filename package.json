@@ -1,6 +1,6 @@
 {
   "name": "kora-dev",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Git-native task management for humans and AI agents — Kora",
   "main": "dist/cli/index.js",
   "type": "module",
