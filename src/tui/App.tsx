@@ -277,7 +277,7 @@ function AppInner({ targetDirectory }: { targetDirectory?: string }) {
     // Board nav
     if (activePane === 'board') {
       if (input === ':') {
-        if (currentTask) setIsCommandPaletteOpen(true);
+        setIsCommandPaletteOpen(true);
         return;
       }
       if (input === 'z') {
@@ -694,7 +694,7 @@ function AppInner({ targetDirectory }: { targetDirectory?: string }) {
       )}
 
       {/* COMMAND PALETTE OVERLAY */}
-      {isCommandPaletteOpen && currentTask && (
+      {isCommandPaletteOpen && (
         <Box
           position="absolute"
           width={cols}
@@ -706,8 +706,8 @@ function AppInner({ targetDirectory }: { targetDirectory?: string }) {
             width={48}
             onClose={() => setIsCommandPaletteOpen(false)}
             commands={([] as Command[]).concat(
-              // Move Status
-              COLUMNS.map((s, idx) => ({
+              // Move Status (Task-specific)
+              currentTask ? COLUMNS.map((s, idx) => ({
                 id: `move-${s}`,
                 label: `Move to ${s}`,
                 category: 'Status',
@@ -717,16 +717,16 @@ function AppInner({ targetDirectory }: { targetDirectory?: string }) {
                     _filePath: currentTask._filePath
                   } as any).then(() => refresh(true));
                 }
-              })),
-              // Appearance
+              })) : [],
+              // Appearance (Global)
               ['default', 'bright', 'neon', 'mono', 'matrix', 'dracula', 'sunset', 'light'].map((t) => ({
                 id: `theme-${t}`,
                 label: `Switch to ${t} theme`,
                 category: 'Appearance',
                 handler: () => setTheme(t),
               })),
-              // Assign
-              [
+              // Assign (Task-specific)
+              currentTask ? [
                 {
                   id: 'assign-me',
                   label: 'Assign to me',
@@ -749,9 +749,9 @@ function AppInner({ targetDirectory }: { targetDirectory?: string }) {
                     } as any).then(() => refresh(true));
                   }
                 }
-              ],
-              // Priority
-              (['high', 'medium', 'low'] as const).map(p => ({
+              ] : [],
+              // Priority (Task-specific)
+              currentTask ? (['high', 'medium', 'low'] as const).map(p => ({
                 id: `priority-${p}`,
                 label: `Set priority to ${p}`,
                 category: 'Priority',
@@ -761,9 +761,9 @@ function AppInner({ targetDirectory }: { targetDirectory?: string }) {
                     _filePath: currentTask._filePath
                   } as any).then(() => refresh(true));
                 }
-              })),
-              // Renaming
-              [
+              })) : [],
+              // Renaming/Comments (Task-specific)
+              currentTask ? [
                 {
                   id: 'rename',
                   label: 'Rename task (inline)',
@@ -782,7 +782,7 @@ function AppInner({ targetDirectory }: { targetDirectory?: string }) {
                     setQuickComment('');
                   }
                 }
-              ]
+              ] : []
             )}
           />
         </Box>

@@ -22,17 +22,12 @@ export const ConfigSchema = z.object({
   }).default({}),
 
   git: z.object({
-    auto_commit: z.boolean().default(true),
     commit_prefix: z.string().default('task:'),
     branch_aware: z.boolean().default(true),
   }).default({}),
   agents: z.object({
     known: z.array(KnownAgentSchema).default([]),
     require_run_id: z.boolean().default(false),
-  }).default({}),
-  notifications: z.object({
-    on_block: z.array(z.string()).default([]),
-    on_complete: z.array(z.string()).default([]),
   }).default({}),
 });
 
@@ -114,17 +109,12 @@ board:
 
 
 git:
-  auto_commit: true         # Auto-commit every task change
   commit_prefix: "task:"    # Prefix for all task commits
   branch_aware: true        # Scope board to current branch
 
 agents:
   known: []                 # Register known agents for display
   require_run_id: false     # Require --run-id for agent operations
-
-notifications:
-  on_block: []              # Webhooks called when task blocked
-  on_complete: []           # Webhooks called when task done
 `;
 
 // ─── Agent Helpers ────────────────────────────────────────────────────────────
