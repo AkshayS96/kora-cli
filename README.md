@@ -18,11 +18,12 @@
 
 ## What is Kora?
 
-Kora is a **CLI-first task board** that lives inside your git repo. No SaaS, no browser — just markdown files in `.kora/tasks/` that humans and AI agents share.
+Kora is a **CLI-first project workspace** that lives inside your git repo. No SaaS, no browser — just markdown files in `.kora/` that humans and AI agents share.
 
-- **For humans** — A beautiful TUI kanban board with vim keybindings
-- **For AI agents** — A race-safe CLI that agents use to claim, update, and hand off tasks
-- **For teams** — Tasks are plain markdown committed to git. No vendor lock-in.
+- **Unified Dashboard** — A central command center for tasks, knowledge, and project health.
+- **Project Knowledge Base** — Persistent, structured knowledge synthesized by AI agents (LLM Wiki pattern).
+- **Git-Native Task Board** — A beautiful TUI kanban board with vim keybindings and modern hex themes.
+- **AI-First Protocol** — A race-safe CLI that agents use to claim work and synthesize findings.
 
 ```
 kora board
@@ -50,23 +51,30 @@ cd your-project
 kora init
 ```
 
-This creates a `.kora/tasks/` directory and a `.kora/config.yml` config file.
+This creates a `.kora/tasks/`, `.kora/wiki/` and a `.kora/config.yml` file.
 
 ### 2. Create tasks
 
 ```bash
 kora create "Build authentication flow" -p high --folder core --labels auth,api
 kora create "Fix CSS injection engine" -p medium --folder ui
-kora create "Write integration tests" --labels testing
 ```
 
-### 3. Open the board
+### 3. Synthesize Knowledge
+
+AI agents can file persistent findings in the Knowledge Base:
+
+```bash
+kora knowledge create "Architecture Overview" --type technical_spec --content "The system uses a microservices..."
+```
+
+### 4. Open the Command Center
 
 ```bash
 kora board
 ```
 
-Navigate with `j/k/h/l` (vim-style), press `Enter` to view details, `:` for the command palette.
+The board launches into the **Dashboard** by default. Use **[D]**, **[T]**, and **[K]** to jump between Dashboard, Tasks, and Knowledge Base.
 
 ### 4. Work on tasks
 
@@ -83,7 +91,9 @@ kora complete TASK-abc123
 
 ## AI Agent Integration
 
-Kora is built for AI-first workflows. Run `kora setup` to instantly configure your AI coding tools:
+Kora is built for **Incremental Knowledge Synthesis**. As agents work on tasks, they synthesize what they learn into the project's permanent memory.
+
+Run `kora setup` to instantly configure your AI coding tools:
 
 ```bash
 kora setup
@@ -140,25 +150,29 @@ kora complete TASK-abc123
 
 ## Commands
 
+### Tasks
 | Command | Description |
 |---------|-------------|
-| `kora init` | Initialize `.kora/` in current repo |
 | `kora create <title>` | Create a new task |
 | `kora list` | List tasks (supports filters) |
 | `kora show <id>` | Show full task details |
-| `kora update <id>` | Update task fields |
-| `kora assign <id> [user]` | Assign a task |
 | `kora claim <id>` | Claim a task (race-safe for agents) |
-| `kora comment <id> [body]` | Add a comment |
-| `kora block <id>` | Mark as blocked |
-| `kora unblock <id>` | Resume a blocked task |
-| `kora handoff <id>` | Write a context handoff |
+| `kora comment <id>` | Add a comment |
 | `kora complete <id>` | Mark as done |
-| `kora cancel <id>` | Cancel a task |
-| `kora board` | Launch the TUI kanban board |
-| `kora stats` | Print board metrics |
-| `kora export` | Export to CSV, JSON, or Markdown |
-| `kora watch` | Stream task events as NDJSON |
+| `kora board` | Launch the modern TUI dashboard |
+
+### Knowledge Base
+| Command | Description |
+|---------|-------------|
+| `kora knowledge list` | List all knowledge entities |
+| `kora knowledge show <id>` | Render a knowledge doc in terminal |
+| `kora knowledge create` | Scaffold a new knowledge entry |
+| `kora knowledge update` | Patch an existing knowledge entry |
+
+### System
+| Command | Description |
+|---------|-------------|
+| `kora init` | Initialize `.kora/` in current repo |
 | `kora setup` | Generate AI agent integration files |
 | `kora config` | Manage global settings |
 
@@ -166,21 +180,21 @@ kora complete TASK-abc123
 
 | Key | Action |
 |-----|--------|
-| `j/k` or `↑/↓` | Navigate cards |
-| `h/l` or `←/→` | Switch columns |
-| `gg` / `G` | Jump to top / bottom |
-| `Ctrl-u/d` | Page up / down |
-| `Enter` | Open task detail |
-| `e` | Edit task |
-| `i` | Inline rename |
+| **D** | Jump to Dashboard (Home) |
+| **T** | Jump to Task Board (Kanban) |
+| **K** | Jump to Knowledge Base |
+| `↑/↓/←/→` | Navigate between Tab Bar and Content |
+| `j/k` | Navigate items / Scroll |
+| `Enter` | View details / Focus |
+| `e` | Edit task or knowledge entry |
+| `i` | Inline rename (Tasks) |
 | `n` | Create new task |
 | `c` | Quick comment |
 | `[` / `]` | Move task left / right |
 | `1-6` | Move to specific column |
-| `:` | Command palette |
+| `:` | Command palette (Switch themes, etc.) |
 | `/` | Search & filter |
 | `s` | Toggle projects sidebar |
-| `t` | Toggle timeline view |
 | `z` | Compact mode |
 | `?` | Help |
 | `q` | Quit |
@@ -250,7 +264,7 @@ board:
 
 ```yaml
 ui:
-  theme: default  # default, bright, neon, mono, matrix, dracula, sunset, light
+  theme: default  # default (Tokyo Night), dracula, matrix
 ```
 
 Switch themes from the TUI with the command palette (`:` → "Switch to X theme").
