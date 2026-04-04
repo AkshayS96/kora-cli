@@ -139,8 +139,8 @@ function AppInner({ targetDirectory }: { targetDirectory?: string }) {
   useEffect(() => {
     if (workspaces.length === 0) return;
     const paths = activeWorkspacePath === 'ALL'
-      ? workspaces.map(w => path.join(w.path, '.tasks', '**/*.md'))
-      : [path.join(activeWorkspacePath, '.tasks', '**/*.md')];
+      ? workspaces.map(w => path.join(w.path, '.kora', 'tasks', '**/*.md'))
+      : [path.join(activeWorkspacePath, '.kora', 'tasks', '**/*.md')];
       
     const watcher = chokidar.watch(paths, {
       ignored: [/\.locks\//, /\.tmp$/],

@@ -3,7 +3,7 @@ import path from 'path';
 import matter from 'gray-matter';
 import { Task, TaskStatus } from './types.js';
 
-const TASKS_DIR = path.join(process.cwd(), '.tasks');
+const TASKS_DIR = path.join(process.cwd(), '.kora', 'tasks');
 const LOCAL_DIR = path.join(TASKS_DIR, 'local');
 
 export function initTasksDir() {
@@ -16,11 +16,11 @@ export function initTasksDir() {
   const gitignorePath = path.join(process.cwd(), '.gitignore');
   if (fs.existsSync(gitignorePath)) {
     const gitignore = fs.readFileSync(gitignorePath, 'utf8');
-    if (!gitignore.includes('.tasks/local')) {
-      fs.appendFileSync(gitignorePath, '\n# Agent Tasks Local\n.tasks/local/\n');
+    if (!gitignore.includes('.kora/tasks/local')) {
+      fs.appendFileSync(gitignorePath, '\n# Agent Tasks Local\n.kora/tasks/local/\n');
     }
   } else {
-    fs.writeFileSync(gitignorePath, '# Agent Tasks Local\n.tasks/local/\n', 'utf8');
+    fs.writeFileSync(gitignorePath, '# Agent Tasks Local\n.kora/tasks/local/\n', 'utf8');
   }
 }
 

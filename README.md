@@ -18,7 +18,7 @@
 
 ## What is Kora?
 
-Kora is a **CLI-first task board** that lives inside your git repo. No SaaS, no browser — just markdown files in `.tasks/` that humans and AI agents share.
+Kora is a **CLI-first task board** that lives inside your git repo. No SaaS, no browser — just markdown files in `.kora/tasks/` that humans and AI agents share.
 
 - **For humans** — A beautiful TUI kanban board with vim keybindings
 - **For AI agents** — A race-safe CLI that agents use to claim, update, and hand off tasks
@@ -50,7 +50,7 @@ cd your-project
 kora init
 ```
 
-This creates a `.tasks/` directory and a `.kora.yml` config file.
+This creates a `.kora/tasks/` directory and a `.kora/config.yml` config file.
 
 ### 2. Create tasks
 
@@ -142,7 +142,7 @@ kora complete TASK-abc123
 
 | Command | Description |
 |---------|-------------|
-| `kora init` | Initialize `.tasks/` in current repo |
+| `kora init` | Initialize `.kora/` in current repo |
 | `kora create <title>` | Create a new task |
 | `kora list` | List tasks (supports filters) |
 | `kora show <id>` | Show full task details |
@@ -200,7 +200,7 @@ free text       → search title & description
 
 ## Task File Format
 
-Tasks are stored as markdown with YAML frontmatter. Each task lives in `.tasks/<folder>/TASK-<id>-<slug>.md`:
+Tasks are stored as markdown with YAML frontmatter. Each task lives in `.kora/tasks/<folder>/TASK-<id>-<slug>.md`:
 
 ```markdown
 ---
@@ -235,7 +235,7 @@ Implement OAuth2 login flow with JWT tokens...
 
 ## Configuration
 
-### Project Config (`.kora.yml`)
+### Project Config (`.kora/config.yml`)
 
 ```yaml
 version: 1
@@ -257,7 +257,7 @@ Switch themes from the TUI with the command palette (`:` → "Switch to X theme"
 
 ## Multi-Project Support
 
-Kora can manage tasks across multiple repos. If your workspace contains multiple projects with `.tasks/` directories, the TUI will discover them automatically and let you switch between them with `s`.
+Kora can manage tasks across multiple repos. If your workspace contains multiple projects with `.kora/` directories, the TUI will discover them automatically and let you switch between them with `s`.
 
 ## Why Kora?
 

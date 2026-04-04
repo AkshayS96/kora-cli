@@ -43,7 +43,7 @@ export function register(program: Command): void {
       };
 
       await appendComment(id, comment, cwd);
-      await commitTaskChange(['.tasks'], `${config.git.commit_prefix} comment ${id}`, { noCommit: opts.noCommit, cwd });
+      await commitTaskChange(['.kora'], `${config.git.commit_prefix} comment ${id}`, { noCommit: opts.noCommit, cwd });
 
       if (opts.json) {
         console.log(JSON.stringify(comment, null, 2));

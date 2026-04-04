@@ -68,7 +68,7 @@ export function register(program: Command): void {
         body: commentBody, type: 'handoff',
       }, cwd);
 
-      await commitTaskChange(['.tasks'], `${config.git.commit_prefix} handoff ${id} by ${agentId}`, { noCommit: opts.noCommit, cwd });
+      await commitTaskChange(['.kora'], `${config.git.commit_prefix} handoff ${id} by ${agentId}`, { noCommit: opts.noCommit, cwd });
       console.log(chalk.yellow('🤝') + ` Task ${id} handed off`);
       console.log(chalk.dim(`  Status: ${opts.blockedOn ? 'blocked' : 'todo'} | Unassigned | Ready to claim`));
     });

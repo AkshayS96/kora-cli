@@ -19,7 +19,7 @@ export function register(program: Command): void {
     .option('--assign <assignee>', 'Assignee username or agent ID')
     .option('--depends-on <id>', 'Task ID this depends on (repeatable)', collect, [])
     .option('--spawn-from <id>', 'Parent task ID (creates a subtask)')
-    .option('--folder <folder>', 'Subfolder under .tasks/ (default: misc)', 'misc')
+    .option('--folder <folder>', 'Subfolder under .kora/tasks/ (default: misc)', 'misc')
     .option('--status <status>', 'Initial status', 'todo')
     .option('--agent-id <id>', 'Agent identity', process.env['KORA_AGENT_ID'])
     .option('--run-id <id>', 'Agent run/session ID', process.env['KORA_RUN_ID'])
@@ -60,7 +60,7 @@ export function register(program: Command): void {
       } as Parameters<typeof createTask>[0], cwd);
 
       const commitMsg = `${config.git.commit_prefix} create ${task.id}: ${task.title}`;
-      await commitTaskChange(['.tasks'], commitMsg, {
+      await commitTaskChange(['.kora'], commitMsg, {
         noCommit: opts.noCommit,
         cwd,
       });
@@ -71,7 +71,7 @@ export function register(program: Command): void {
         console.log(chalk.green('✓') + ` Task created: ${chalk.bold(task.id)}`);
         console.log(`  ${chalk.dim('Title:')}    ${task.title}`);
         console.log(`  ${chalk.dim('Status:')}   ${task.status} | ${chalk.dim('Priority:')} ${task.priority}`);
-        console.log(`  ${chalk.dim('Folder:')}   .tasks/${opts.folder}/`);
+        console.log(`  ${chalk.dim('Folder:')}   .kora/tasks/${opts.folder}/`);
       }
     });
 }

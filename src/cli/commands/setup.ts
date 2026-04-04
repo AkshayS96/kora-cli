@@ -30,7 +30,7 @@ interface GeneratedFile {
 const KORA_INSTRUCTIONS = `## Task Management — Kora
 
 This project uses Kora (\`kora\`) for git-native task management.
-Tasks are stored as markdown files in \`.tasks/\`.
+Tasks are stored as markdown files in \`.kora/tasks/\`.
 
 ### Before starting work:
 - Run \`kora list\` to see all tasks
@@ -58,7 +58,7 @@ backlog → todo → in-progress → review → done
 \`\`\`
 
 ### Rules:
-- Never modify \`.tasks/\` files directly — always use the \`kora\` CLI
+- Never modify \`.kora/tasks/\` files directly — always use the \`kora\` CLI
 - Check \`kora list --status blocked\` to see if you can unblock others first
 - Set \`KORA_AGENT_ID\` and \`KORA_RUN_ID\` env vars for agent identity tracking
 `;

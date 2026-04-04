@@ -11,7 +11,7 @@ Before starting work, the agent must check for available tasks.
 
 ### 2. Research & Planning
 Once a task ID is selected (e.g., `TASK-1234`), read the full details.
-- **File:** Open the corresponding Markdown file in `.tasks/` (or `.tasks/local/`).
+- **File:** Open the corresponding Markdown file in `.kora/tasks/` (or `.kora/tasks/local/`).
 - **Action:** Understand the acceptance criteria and implementation plan described in the file.
 
 ### 3. Claiming

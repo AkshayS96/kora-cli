@@ -44,7 +44,7 @@ export type KnownAgent = z.infer<typeof KnownAgentSchema>;
 function findConfigFile(startDir: string): string | null {
   let dir = startDir;
   for (let i = 0; i < 10; i++) {
-    const candidate = path.join(dir, '.kora.yml');
+    const candidate = path.join(dir, '.kora', 'config.yml');
     if (fs.existsSync(candidate)) return candidate;
     const parent = path.dirname(dir);
     if (parent === dir) break; // reached filesystem root
@@ -76,7 +76,7 @@ export function getConfig(cwd?: string): Config {
       _config = result.data;
     } else {
       process.stderr.write(
-        `[kora] Invalid .kora.yml:\n${result.error.message}\n`
+        `[kora] Invalid .kora/config.yml:\n${result.error.message}\n`
       );
       _config = ConfigSchema.parse({});
     }

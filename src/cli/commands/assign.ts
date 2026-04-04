@@ -44,7 +44,7 @@ export function register(program: Command): void {
         body, type: 'assignment',
       }, cwd);
 
-      await commitTaskChange(['.tasks'], `${config.git.commit_prefix} assign ${id} to ${assignee ?? 'unassigned'}`, { noCommit: opts.noCommit, cwd });
+      await commitTaskChange(['.kora'], `${config.git.commit_prefix} assign ${id} to ${assignee ?? 'unassigned'}`, { noCommit: opts.noCommit, cwd });
       console.log(chalk.green('✓') + ` ${body}`);
     });
 }

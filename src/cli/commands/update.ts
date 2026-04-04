@@ -67,7 +67,7 @@ export function register(program: Command): void {
       }
 
       const commitMsg = `${config.git.commit_prefix} update ${id}: ${Object.keys(patch).join(', ')}`;
-      await commitTaskChange(['.tasks'], commitMsg, { noCommit: opts.noCommit, cwd });
+      await commitTaskChange(['.kora'], commitMsg, { noCommit: opts.noCommit, cwd });
 
       if (opts.json) {
         console.log(JSON.stringify(updated, null, 2));

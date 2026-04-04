@@ -12,7 +12,7 @@ export interface WorkspaceConfig {
  */
 export function discoverWorkspaces(startDir: string, maxDepth: number = 2): WorkspaceConfig[] {
   const workspaces: WorkspaceConfig[] = [];
-  const ignored = new Set(['node_modules', '.git', 'dist', 'build', '.tasks']);
+  const ignored = new Set(['node_modules', '.git', 'dist', 'build', '.tasks', '.kora']);
 
   function walk(currentDir: string, currentDepth: number) {
     if (currentDepth > maxDepth) return;
@@ -21,8 +21,8 @@ export function discoverWorkspaces(startDir: string, maxDepth: number = 2): Work
     try {
       const entries = fs.readdirSync(currentDir, { withFileTypes: true });
       
-      // Check if this dir itself HAS a .tasks folder
-      const hasTasks = entries.some(e => e.isDirectory() && e.name === '.tasks');
+      // Check if this dir itself HAS a .kora/tasks folder
+      const hasTasks = fs.existsSync(path.join(currentDir, '.kora', 'tasks'));
       if (hasTasks) {
         // Name is the basename of the directory; if we are exactly at startDir, name it "root" or the basename.
         const name = path.basename(currentDir) || 'root';

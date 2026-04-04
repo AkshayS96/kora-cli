@@ -31,7 +31,7 @@ export function register(program: Command): void {
         type: 'system',
       }, cwd);
 
-      await commitTaskChange(['.tasks'], `${config.git.commit_prefix} cancel ${id}: ${opts.reason}`, { noCommit: opts.noCommit, cwd });
+      await commitTaskChange(['.kora'], `${config.git.commit_prefix} cancel ${id}: ${opts.reason}`, { noCommit: opts.noCommit, cwd });
       console.log(chalk.gray('✗') + ` Task ${id} cancelled`);
     });
 }

@@ -8,7 +8,7 @@ import type { TaskEvent } from '../../core/store.js';
 export function register(program: Command): void {
   program
     .command('watch')
-    .description('Watch .tasks/ for changes and stream events as NDJSON')
+    .description('Watch .kora/tasks/ for changes and stream events as NDJSON')
     .option('--format <fmt>', 'Output format: json|pretty', 'json')
     .option('--filter <events>', 'Filter event types (comma-separated)')
     .action((opts: WatchOpts) => {

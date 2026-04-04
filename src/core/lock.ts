@@ -21,7 +21,7 @@ export type LockResult =
 // ─── Path Helpers ─────────────────────────────────────────────────────────────
 
 function getLocksDir(tasksDir?: string): string {
-  return path.join(tasksDir ?? path.join(process.cwd(), '.tasks'), '.locks');
+  return path.join(tasksDir ?? path.join(process.cwd(), '.kora', 'tasks'), '.locks');
 }
 
 function getLockPath(taskId: string, tasksDir?: string): string {

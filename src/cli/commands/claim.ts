@@ -72,7 +72,7 @@ export function register(program: Command): void {
         releaseLock(id, cwd);
 
         const commitMsg = `${config.git.commit_prefix} claim ${id} by ${agentId}`;
-        await commitTaskChange(['.tasks'], commitMsg, { noCommit: opts.noCommit, cwd });
+        await commitTaskChange(['.kora'], commitMsg, { noCommit: opts.noCommit, cwd });
 
         process.stdout.write(`CLAIMED ${id}\n`);
       } catch (err) {

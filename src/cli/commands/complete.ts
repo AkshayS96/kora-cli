@@ -41,7 +41,7 @@ export function register(program: Command): void {
         type: 'system',
       }, cwd);
 
-      await commitTaskChange(['.tasks'], `${config.git.commit_prefix} complete ${id}`, { noCommit: opts.noCommit, cwd });
+      await commitTaskChange(['.kora'], `${config.git.commit_prefix} complete ${id}`, { noCommit: opts.noCommit, cwd });
 
       if (opts.json) {
         console.log(JSON.stringify(updated, null, 2));

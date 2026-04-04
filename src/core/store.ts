@@ -31,7 +31,7 @@ export interface TaskEvent {
 const EXCLUDED_DIRS = new Set(['.locks', '.git', 'node_modules']);
 
 export function getTasksDir(cwd?: string): string {
-  return path.join(cwd ?? process.cwd(), '.tasks');
+  return path.join(cwd ?? process.cwd(), '.kora', 'tasks');
 }
 
 function slugify(title: string): string {
