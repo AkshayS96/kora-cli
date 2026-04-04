@@ -6,14 +6,14 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/kora-dev"><img src="https://img.shields.io/npm/v/kora-dev.svg" alt="npm version"></a>
   <a href="https://www.npmjs.com/package/kora-dev"><img src="https://img.shields.io/npm/dm/kora-dev.svg" alt="npm downloads"></a>
-  <a href="https://github.com/AkshayS96/kora/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/kora-dev.svg" alt="license"></a>
+  <a href="https://github.com/AkshayS96/kora-dev/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/kora-dev.svg" alt="license"></a>
 </p>
 
 ---
 
 
 <p align="center">
-  <img src="./assets/demo.gif" alt="Kora Board Demo" width="800">
+  <img src="https://raw.githubusercontent.com/AkshayS96/kora-dev/main/assets/demo.gif" alt="Kora Board Demo" width="800">
 </p>
 
 ## What is Kora?
